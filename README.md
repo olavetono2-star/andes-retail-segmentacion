@@ -16,7 +16,7 @@ Proyecto de segmentación de clientes para AndesRetail (comercio electrónico en
 
 | Archivo | Qué es |
 |---|---|
-| `Segmentacion_AndesRetail.ipynb` | Notebook ejecutado en Colab con todo el procedimiento ([abrir en Colab](https://colab.research.google.com/drive/1jIcpVW6RY5f14XZfdpZuGZccl1drzHjn)) |
+| `Segmentacion_AndesRetail.ipynb` | Notebook ejecutado en Colab con todo el procedimiento ([abrir en Colab](https://colab.research.google.com/drive/1PvrRo7zAre5MMNTXVN41PSgx1Z50v71x)) |
 | `andes_retail_clientes.csv` | Datos originales (1.212 registros) |
 | `preprocesador_andes.joblib` | Numéricas: mediana y Yeo-Johnson. Categóricas: "No registrado" y one-hot. Ajustado con el 70 % de entrenamiento (el "scaler") |
 | `kmeans_andes.joblib` | Modelo K-means entrenado (k = 4) |
@@ -30,10 +30,10 @@ Proyecto de segmentación de clientes para AndesRetail (comercio electrónico en
 
 | Segmento | Clientes | % de ingresos | Estrategia |
 |---|---|---|---|
-| Campeones VIP | 238 | 58,9 % | Programa VIP y retención |
-| Leales activos | 369 | 24,2 % | Fidelización por niveles y venta cruzada |
-| Nuevos / Prometedores | 299 | 3,3 % | Incentivo de segunda y tercera compra |
-| En riesgo / Inactivos | 290 | 13,6 % | Campaña de reactivación |
+| Los quiere la suegra | 238 | 58,9 % | Programa VIP y retención |
+| Gente de bien | 369 | 24,2 % | Fidelización por niveles y venta cruzada |
+| Primíparos | 299 | 3,3 % | Incentivo de segunda y tercera compra |
+| Doy una vuelta y vuelvo | 290 | 13,6 % | Campaña de reactivación |
 
 ## Correr en el computador
 

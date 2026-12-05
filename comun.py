@@ -6,10 +6,10 @@ import plotly.express as px
 import streamlit as st
 
 COLORES = {
-    "Campeones VIP": "#d4a017",
-    "Leales activos": "#2e8b57",
-    "Nuevos / Prometedores": "#3a7bd5",
-    "En riesgo / Inactivos": "#c0392b",
+    "Los quiere la suegra": "#d4a017",
+    "Gente de bien": "#2e8b57",
+    "Primíparos": "#3a7bd5",
+    "Doy una vuelta y vuelvo": "#c0392b",
 }
 
 VARIABLES = {
