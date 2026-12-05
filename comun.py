@@ -93,7 +93,7 @@ def formulario_cliente(preprocesador, kmeans, config, perfiles, clientes):
         recencia = c2.number_input("Recencia: días desde la última compra", 0, 1000, 30)
         frecuencia = c3.number_input("Frecuencia: número de pedidos", 1, 200, 6)
         c1, c2, c3, c4 = st.columns(4)
-        gasto = c1.number_input("Gasto total (USD)", 0.0, 50000.0, 600.0, step=50.0)
+        gasto = c1.number_input("Gasto total (USD)", 1.0, 50000.0, 600.0, step=50.0)
         articulos = c2.number_input("Artículos por orden", 1.0, 20.0, 2.5, step=0.1)
         descuento = c3.number_input("Descuento promedio (%)", 0.0, 100.0, 12.0, step=0.5)
         satisfaccion = c4.slider("Satisfacción", 1.0, 5.0, 4.0, step=0.1)
@@ -103,9 +103,14 @@ def formulario_cliente(preprocesador, kmeans, config, perfiles, clientes):
         st.info("Llena los datos y presiona **Clasificar cliente**.")
         return
 
+    # Las mismas reglas del negocio que se usaron para limpiar la base de entrenamiento
     if recencia > antiguedad * 31:
         st.warning("La recencia es mayor que la antigüedad: el cliente no puede haber comprado antes de registrarse. "
                    "Revisa los datos (en el entrenamiento esos registros se eliminaron).")
+    if gasto / frecuencia > 1000:
+        st.warning(f"El gasto por pedido sería de {gasto / frecuencia:,.0f} USD, cuando casi todos los clientes están "
+                   "entre 16 y 200 USD. Revisa el gasto o el número de pedidos (en el entrenamiento esos registros "
+                   "se eliminaron por ser errores de digitación).")
     cliente = pd.DataFrame([{
         "Pais": pais, "Categoria_Favorita": categoria, "Canal_Principal": canal,
         "Antiguedad_Meses": antiguedad, "Recencia_Dias": recencia, "Frecuencia_Compras": frecuencia,
@@ -138,4 +143,12 @@ def formulario_cliente(preprocesador, kmeans, config, perfiles, clientes):
         st.markdown("**Distancia a cada centroide** (en el espacio transformado; gana la menor)")
         st.dataframe(distancias.round(2).rename("Distancia").to_frame(), width="stretch")
         st.caption("El modelo usa la recencia y el gasto, transformados con el mismo Yeo-Johnson del "
-                   "entrenamiento. Los demás datos se piden para el registro del cliente y para el perfil.")
+                   "entrenamiento. Los demás datos se comparan abajo con el promedio de su segmento.")
+
+    st.markdown(f"**El cliente frente al promedio de {segmento}**")
+    columnas = list(VARIABLES)
+    promedio = clientes.loc[clientes["Segmento"] == segmento, columnas].mean()
+    comparacion = pd.DataFrame({"Cliente nuevo": cliente[columnas].iloc[0].astype(float),
+                                f"Promedio de {segmento}": promedio})
+    comparacion.index = [VARIABLES[c] for c in columnas]
+    st.dataframe(comparacion.round(1), width="stretch")

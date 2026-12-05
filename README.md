@@ -16,7 +16,7 @@ Proyecto de segmentación de clientes para AndesRetail (comercio electrónico en
 
 | Archivo | Qué es |
 |---|---|
-| `Segmentacion_AndesRetail.ipynb` | Notebook ejecutado en Colab con todo el procedimiento ([abrir en Colab](https://colab.research.google.com/drive/15ru2aM5kgjyokLpO8wNnOODWAJpLVhCt)) |
+| `Segmentacion_AndesRetail.ipynb` | Notebook ejecutado en Colab con todo el procedimiento ([abrir en Colab](https://colab.research.google.com/drive/1fqmiboBlAVFbD87bq-EhzETlGWna-tJT)) |
 | `andes_retail_clientes.csv` | Datos originales (1.212 registros) |
 | `preprocesador_andes.joblib` | Imputación con la mediana y transformación Yeo-Johnson (el "scaler"), ajustados con el 70 % de entrenamiento |
 | `kmeans_andes.joblib` | Modelo K-means entrenado (k = 4) |

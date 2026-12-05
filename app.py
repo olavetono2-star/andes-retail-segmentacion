@@ -87,7 +87,7 @@ with tab_resumen:
             column_config={
                 "% clientes": st.column_config.NumberColumn(format="%.1f%%"),
                 "% ingresos": st.column_config.NumberColumn(format="%.1f%%"),
-                "Gasto prom. (USD)": st.column_config.NumberColumn(format="$%.2f"),
+                "Gasto prom. (USD)": st.column_config.NumberColumn(format="dollar"),
                 "Frecuencia": st.column_config.NumberColumn(format="%.1f"),
                 "Recencia (días)": st.column_config.NumberColumn(format="%.1f"),
                 "Antigüedad (meses)": st.column_config.NumberColumn(format="%.1f"),
