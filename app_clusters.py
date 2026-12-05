@@ -10,8 +10,9 @@ orden = config["orden"]
 
 st.title("🛍️ AndesRetail: segmentos de clientes")
 st.write(
-    f"Modelo K-means con **k = {config['k']}** entrenado sobre la recencia y el gasto total de los clientes, "
-    "transformados con Yeo-Johnson. Aquí se exploran los segmentos encontrados y se clasifica a un cliente nuevo."
+    f"Modelo K-means con **k = {config['k']}** entrenado con las 10 variables de los clientes: las 7 numéricas "
+    "transformadas con Yeo-Johnson y país, categoría y canal en one-hot. Aquí se exploran los segmentos encontrados "
+    "y se clasifica a un cliente nuevo."
 )
 
 tab_explorar, tab_clasificar, tab_perfiles = st.tabs(

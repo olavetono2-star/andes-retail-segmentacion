@@ -2,7 +2,7 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
-from comun import COLORES, cargar_datos, cargar_modelo, formulario_cliente, grafico_exploracion
+from comun import COLORES, VARIABLES, cargar_datos, cargar_modelo, formulario_cliente, grafico_exploracion
 
 st.set_page_config(page_title="AndesRetail · Tablero comercial", page_icon="🛍️", layout="wide")
 
@@ -39,8 +39,8 @@ with st.sidebar:
 st.markdown(
     "<div style='background:linear-gradient(120deg,#0f2b3d,#16655c);padding:26px 30px;border-radius:14px;color:white'>"
     "<div style='font-size:2rem;font-weight:800'>🛍️ AndesRetail: inteligencia comercial y segmentación de clientes</div>"
-    "<div style='font-size:1.02rem;opacity:0.9;margin-top:6px'>Segmentación con K-means (k = 4) sobre la recencia y el "
-    "gasto de 1.196 clientes de Colombia, México, Chile, Perú y Argentina, con una estrategia de retención para cada "
+    "<div style='font-size:1.02rem;opacity:0.9;margin-top:6px'>Segmentación con K-means (k = 4) sobre las 10 "
+    "variables de 1.196 clientes de Colombia, México, Chile, Perú y Argentina, con una estrategia de retención para cada "
     "segmento y clasificación de clientes nuevos en tiempo real.</div></div>",
     unsafe_allow_html=True)
 st.write("")
@@ -124,7 +124,7 @@ with tab_explorar:
 # ---------------------------------------------------------------------------
 with tab_simulador:
     st.write("Captura los datos de un cliente nuevo. La aplicación les aplica el mismo preprocesador serializado "
-             "del entrenamiento (imputación y Yeo-Johnson), predice el segmento con el K-means serializado y muestra "
+             "del entrenamiento (imputación, Yeo-Johnson y one-hot), predice el segmento con el K-means serializado y muestra "
              "su perfil y la oferta recomendada.")
     formulario_cliente(preprocesador, kmeans, config, perfiles, clientes)
 
@@ -135,27 +135,33 @@ with tab_metodo:
 1. **Limpieza.** Se quitaron 11 filas repetidas y 5 registros imposibles (gasto negativo, recencia negativa,
    recencia de 999 días y dos gastos con ticket de miles de dólares por pedido). Quedaron 1.196 clientes.
 2. **Separación 70/30** antes de aprender cualquier cosa de los datos.
-3. **Variables.** Frecuencia, gasto y antigüedad están muy relacionadas (0,87 a 0,94), así que se dejó solo el gasto.
-   Artículos, descuento y satisfacción empeoraban los grupos (silueta de 0,52 a 0,24), así que quedaron para
-   describir los segmentos junto con país, categoría y canal.
-4. **Preprocesador:** imputación con la mediana y Yeo-Johnson, ajustados con el entrenamiento.
+3. **Variables.** Entran todas menos el identificador: 7 numéricas (antigüedad, recencia, frecuencia, gasto,
+   artículos por orden, descuento y satisfacción) y 3 categóricas (país, categoría y canal). K-means compara
+   diferencias relativas, así que no se escogió un subconjunto.
+4. **Preprocesador:** mediana y Yeo-Johnson para las numéricas, "No registrado" y one-hot para las categóricas
+   (21 columnas), todo ajustado con el entrenamiento.
 5. **Búsqueda de hiperparámetros:** 432 combinaciones de k (2 a 10), init, n_init, algorithm, max_iter y
    transformación, con validación cruzada de 5 pliegues.
-6. **Diagnóstico:** k = 2 y 3 subajustan (falta llegar al codo); k ≥ 5 sobreajusta (aparece un grupo de 3 % y
-   baja la estabilidad); k = 4 es el único con ajuste adecuado.
+6. **Diagnóstico:** el codo de la varianza explicada está en k = 4, así que k = 2 y 3 subajustan; k = 5, 6, 9 y 10
+   sobreajustan (la estabilidad baja de 0,80). Entre los k sin fallas (4, 7 y 8), k = 4 tiene la mayor silueta.
 """)
-    m = config["metricas_prueba"]
+    m, e = config["metricas_prueba"], config["metricas_entrenamiento"]
     c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Silueta en prueba", f"{m['Silueta']:.3f}", "entrenamiento 0,519", delta_color="off")
-    c2.metric("Varianza explicada en prueba", f"{m['Varianza explicada']:.1%}", "entrenamiento 80,9 %",
+    c1.metric("Silueta en prueba", f"{m['Silueta']:.3f}", f"entrenamiento {e['Silueta']:.3f}", delta_color="off")
+    c2.metric("Varianza explicada en prueba", f"{m['Varianza explicada']:.1%}",
+              f"entrenamiento {e['Varianza explicada']:.1%}", delta_color="off")
+    c3.metric("Davies-Bouldin en prueba", f"{m['Davies-Bouldin']:.3f}", f"entrenamiento {e['Davies-Bouldin']:.3f}",
               delta_color="off")
-    c3.metric("Davies-Bouldin en prueba", f"{m['Davies-Bouldin']:.3f}", "entrenamiento 0,654", delta_color="off")
-    c4.metric("Coincidencia con un modelo nuevo (ARI)", "0,93", "entrenado solo con la prueba", delta_color="off")
+    c4.metric("Coincidencia con un modelo nuevo (ARI)", f"{config['ari_prueba']:.2f}", "entrenado solo con la prueba",
+              delta_color="off")
     st.caption("Las métricas casi no cambian entre entrenamiento y prueba, así que los segmentos se mantienen con "
-               "clientes que el modelo no vio.")
+               "clientes que el modelo no vio. La silueta es baja porque K-means trabaja con 21 columnas y las "
+               "fronteras entre grupos se tocan, pero los grupos son estables.")
 
-    st.subheader("Centroides en unidades originales")
-    centros = pd.DataFrame(preprocesador.named_steps["transformar"].inverse_transform(kmeans.cluster_centers_),
-                           columns=["Recencia (días)", "Gasto total (USD)"])
+    st.subheader("Centroides en unidades originales (parte numérica)")
+    n_num = len(config["num_cols"])
+    transformador = preprocesador.named_transformers_["num"].named_steps["transformar"]
+    centros = pd.DataFrame(transformador.inverse_transform(kmeans.cluster_centers_[:, :n_num]),
+                           columns=[VARIABLES[c] for c in config["num_cols"]])
     centros.index = [config["nombres"][i] for i in range(len(centros))]
     st.dataframe(centros.loc[orden].round(1), width="stretch")

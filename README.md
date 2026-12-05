@@ -1,6 +1,6 @@
 # AndesRetail: segmentación de clientes con K-means
 
-Proyecto de segmentación de clientes para AndesRetail (comercio electrónico en Colombia, México, Chile, Perú y Argentina). Los clientes se agrupan con K-means y los resultados se despliegan en dos aplicaciones de Streamlit.
+Proyecto de segmentación de clientes para AndesRetail (comercio electrónico en Colombia, México, Chile, Perú y Argentina). Los clientes se agrupan con K-means usando sus 10 variables (7 numéricas y 3 categóricas) y los resultados se despliegan en dos aplicaciones de Streamlit.
 
 ## Aplicaciones
 
@@ -16,11 +16,11 @@ Proyecto de segmentación de clientes para AndesRetail (comercio electrónico en
 
 | Archivo | Qué es |
 |---|---|
-| `Segmentacion_AndesRetail.ipynb` | Notebook ejecutado en Colab con todo el procedimiento ([abrir en Colab](https://colab.research.google.com/drive/1fqmiboBlAVFbD87bq-EhzETlGWna-tJT)) |
+| `Segmentacion_AndesRetail.ipynb` | Notebook ejecutado en Colab con todo el procedimiento ([abrir en Colab](https://colab.research.google.com/drive/1jIcpVW6RY5f14XZfdpZuGZccl1drzHjn)) |
 | `andes_retail_clientes.csv` | Datos originales (1.212 registros) |
-| `preprocesador_andes.joblib` | Imputación con la mediana y transformación Yeo-Johnson (el "scaler"), ajustados con el 70 % de entrenamiento |
+| `preprocesador_andes.joblib` | Numéricas: mediana y Yeo-Johnson. Categóricas: "No registrado" y one-hot. Ajustado con el 70 % de entrenamiento (el "scaler") |
 | `kmeans_andes.joblib` | Modelo K-means entrenado (k = 4) |
-| `configuracion_andes.joblib` | Variables que espera el modelo y nombre de cada clúster |
+| `configuracion_andes.joblib` | Variables que espera el modelo, nombre de cada clúster, métricas y PCA para graficar |
 | `clientes_segmentados.csv` | Base limpia (1.196 clientes) con su clúster y segmento |
 | `perfiles_segmentos.csv` | Descripción y oferta comercial de cada segmento |
 | `comun.py` | Funciones que comparten las dos aplicaciones |
@@ -30,10 +30,10 @@ Proyecto de segmentación de clientes para AndesRetail (comercio electrónico en
 
 | Segmento | Clientes | % de ingresos | Estrategia |
 |---|---|---|---|
-| Campeones VIP | 232 | 57,9 % | Programa VIP y retención |
-| Leales activos | 370 | 24,9 % | Fidelización por niveles y venta cruzada |
-| Nuevos / Prometedores | 292 | 3,0 % | Incentivo de segunda y tercera compra |
-| En riesgo / Inactivos | 302 | 14,3 % | Campaña de reactivación |
+| Campeones VIP | 238 | 58,9 % | Programa VIP y retención |
+| Leales activos | 369 | 24,2 % | Fidelización por niveles y venta cruzada |
+| Nuevos / Prometedores | 299 | 3,3 % | Incentivo de segunda y tercera compra |
+| En riesgo / Inactivos | 290 | 13,6 % | Campaña de reactivación |
 
 ## Correr en el computador
 

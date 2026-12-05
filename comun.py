@@ -22,6 +22,9 @@ VARIABLES = {
     "Puntaje_Satisfaccion": "Satisfacción (1 a 5)",
 }
 
+EJES = {**VARIABLES, "Componente_1": "Componente principal 1", "Componente_2": "Componente principal 2",
+        "Componente_3": "Componente principal 3"}
+
 PAISES = ["Colombia", "México", "Chile", "Perú", "Argentina"]
 CATEGORIAS = ["Tecnología", "Hogar y Decoración", "Moda y Accesorios", "Deportes", "Salud y Belleza"]
 CANALES = ["App Móvil", "Web Desktop", "Social Commerce"]
@@ -44,27 +47,27 @@ def cargar_datos():
 
 def clasificar(cliente, preprocesador, kmeans, config):
     """Aplica el mismo preprocesador del entrenamiento y devuelve el segmento y la distancia a cada centroide."""
-    X = preprocesador.transform(cliente[config["num_cols"]])
+    X = preprocesador.transform(cliente[config["columnas"]])
     grupo = int(kmeans.predict(X)[0])
     distancias = np.linalg.norm(kmeans.cluster_centers_ - X, axis=1)
     distancias = pd.Series(distancias, index=[config["nombres"][i] for i in range(len(distancias))])
-    return config["nombres"][grupo], distancias.loc[config["orden"]]
+    return config["nombres"][grupo], distancias.loc[config["orden"]], X
 
 
 def grafico_exploracion(datos, orden, clave):
     """Dispersión interactiva 2D o 3D con ejes elegidos por el usuario y color por segmento."""
-    opciones = list(VARIABLES)
+    opciones = list(EJES)
     c1, c2, c3, c4 = st.columns([1, 2, 2, 2])
     modo = c1.radio("Vista", ["2D", "3D"], horizontal=True, key=f"modo_{clave}")
-    eje_x = c2.selectbox("Eje X", opciones, index=0, format_func=VARIABLES.get, key=f"x_{clave}")
-    eje_y = c3.selectbox("Eje Y", opciones, index=2, format_func=VARIABLES.get, key=f"y_{clave}")
-    eje_z = c4.selectbox("Eje Z", opciones, index=1, format_func=VARIABLES.get, key=f"z_{clave}",
+    eje_x = c2.selectbox("Eje X", opciones, index=0, format_func=EJES.get, key=f"x_{clave}")
+    eje_y = c3.selectbox("Eje Y", opciones, index=2, format_func=EJES.get, key=f"y_{clave}")
+    eje_z = c4.selectbox("Eje Z", opciones, index=1, format_func=EJES.get, key=f"z_{clave}",
                          disabled=(modo == "2D"))
     log_y = st.checkbox("Escala logarítmica para el gasto", value=True, key=f"log_{clave}")
 
     comunes = dict(color="Segmento", category_orders={"Segmento": orden}, color_discrete_map=COLORES,
                    hover_data=["CustomerID", "Pais", "Canal_Principal", "Categoria_Favorita"],
-                   labels=VARIABLES, opacity=0.75)
+                   labels=EJES, opacity=0.75)
     if modo == "2D":
         fig = px.scatter(datos, x=eje_x, y=eje_y, **comunes, height=560)
         if log_y and eje_y == "Gasto_Total_USD":
@@ -77,7 +80,9 @@ def grafico_exploracion(datos, orden, clave):
         fig.update_traces(marker=dict(size=3))
     fig.update_layout(legend_title_text="Segmento", margin=dict(l=10, r=10, t=30, b=10))
     st.plotly_chart(fig, width="stretch")
-    st.caption(f"{len(datos):,} clientes. Pasa el mouse sobre un punto para ver el cliente; en 3D se puede girar.")
+    st.caption(f"{len(datos):,} clientes. Pasa el mouse sobre un punto para ver el cliente; en 3D se puede girar. "
+               "El modelo agrupa con las 10 variables a la vez, así que dos variables sueltas no muestran toda la "
+               "separación. Los componentes principales resumen las 21 columnas que ve K-means.")
 
 
 def formulario_cliente(preprocesador, kmeans, config, perfiles, clientes):
@@ -117,7 +122,7 @@ def formulario_cliente(preprocesador, kmeans, config, perfiles, clientes):
         "Gasto_Total_USD": gasto, "Articulos_Por_Orden": articulos,
         "Descuento_Promedio_Pct": descuento, "Puntaje_Satisfaccion": satisfaccion,
     }])
-    segmento, distancias = clasificar(cliente, preprocesador, kmeans, config)
+    segmento, distancias, X_cliente = clasificar(cliente, preprocesador, kmeans, config)
     fila = perfiles.set_index("Segmento").loc[segmento]
 
     st.markdown(
@@ -132,18 +137,19 @@ def formulario_cliente(preprocesador, kmeans, config, perfiles, clientes):
 
     c1, c2 = st.columns([1.3, 1])
     with c1:
-        fig = px.scatter(clientes, x="Recencia_Dias", y="Gasto_Total_USD", color="Segmento",
+        punto = config["pca"].transform(X_cliente)[0]
+        fig = px.scatter(clientes, x="Componente_1", y="Componente_2", color="Segmento",
                          category_orders={"Segmento": config["orden"]}, color_discrete_map=COLORES,
-                         opacity=0.35, labels=VARIABLES, height=380, log_y=True)
-        fig.add_scatter(x=[recencia], y=[max(gasto, 1)], mode="markers", name="Cliente nuevo",
+                         opacity=0.35, labels=EJES, height=380)
+        fig.add_scatter(x=[punto[0]], y=[punto[1]], mode="markers", name="Cliente nuevo",
                         marker=dict(symbol="star", size=20, color="black"))
         fig.update_layout(margin=dict(l=10, r=10, t=30, b=10), title="El cliente frente a la cartera")
         st.plotly_chart(fig, width="stretch")
     with c2:
         st.markdown("**Distancia a cada centroide** (en el espacio transformado; gana la menor)")
         st.dataframe(distancias.round(2).rename("Distancia").to_frame(), width="stretch")
-        st.caption("El modelo usa la recencia y el gasto, transformados con el mismo Yeo-Johnson del "
-                   "entrenamiento. Los demás datos se comparan abajo con el promedio de su segmento.")
+        st.caption("El modelo usa los 10 datos: las 7 numéricas con el mismo Yeo-Johnson del entrenamiento y "
+                   "país, categoría y canal en one-hot. El mapa muestra las dos primeras componentes principales.")
 
     st.markdown(f"**El cliente frente al promedio de {segmento}**")
     columnas = list(VARIABLES)
