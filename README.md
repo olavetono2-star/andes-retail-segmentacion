@@ -4,6 +4,9 @@ Proyecto de segmentación de clientes para AndesRetail (comercio electrónico en
 
 ## Aplicaciones
 
+- Tablero (Fase 3): https://andes-retail-tablero.streamlit.app
+- Clústeres y clasificación (Fase 2): https://andes-retail-clusters.streamlit.app
+
 | Archivo | Fase | Qué hace |
 |---|---|---|
 | `app_clusters.py` | Fase 2 | Exploración visual de los clústeres (Plotly 2D o 3D con ejes a elegir) y clasificación de clientes nuevos con `st.form` |
@@ -13,7 +16,7 @@ Proyecto de segmentación de clientes para AndesRetail (comercio electrónico en
 
 | Archivo | Qué es |
 |---|---|
-| `Segmentacion_AndesRetail.ipynb` | Notebook de Colab con todo el procedimiento |
+| `Segmentacion_AndesRetail.ipynb` | Notebook ejecutado en Colab con todo el procedimiento ([abrir en Colab](https://colab.research.google.com/drive/15ru2aM5kgjyokLpO8wNnOODWAJpLVhCt)) |
 | `andes_retail_clientes.csv` | Datos originales (1.212 registros) |
 | `preprocesador_andes.joblib` | Imputación con la mediana y transformación Yeo-Johnson (el "scaler"), ajustados con el 70 % de entrenamiento |
 | `kmeans_andes.joblib` | Modelo K-means entrenado (k = 4) |
